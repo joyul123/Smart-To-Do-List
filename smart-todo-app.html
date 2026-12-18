@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart To-Do • Student & Professional</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface2: #243044;
+      --border: #2d3a4f;
+      --text: #e7ecf3;
+      --text-muted: #8b9bb4;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --accent-student: #8b5cf6;
+      --accent-pro: #06b6d4;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ===== ONBOARDING / USER TYPE ===== */
+    #onboarding {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+      text-align: center;
+      background: radial-gradient(ellipse at top, #1e293b 0%, var(--bg) 70%);
+    }
+
+    #onboarding h1 {
+      font-size: 2.4rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #onboarding p { color: var(--text-muted); max-width: 420px; margin-bottom: 2.5rem; }
+
+    .type-cards {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .type-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem 1.75rem;
+      width: 260px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: left;
+    }
+
+    .type-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow);
+    }
+
+    .type-card.student:hover { border-color: var(--accent-student); }
+    .type-card.pro:hover { border-color: var(--accent-pro); }
+
+    .type-card h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    .type-card p { font-size: 0.9rem; color: var(--text-muted); }
+    .type-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+
+    /* ===== MAIN APP ===== */
+    #app { display: none; max-width: 1100px; margin: 0 auto; padding: 1.25rem; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.35rem;
+    }
+
+    .logo span.badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge.student { background: rgba(139,92,246,0.2); color: #c4b5fd; }
+    .badge.pro { background: rgba(6,182,212,0.2); color: #67e8f9; }
+
+    .header-actions { display: flex; gap: 0.6rem; align-items: center; }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-warning { background: var(--warning); color: #1a1a1a; }
+
+    .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+    /* ===== LAYOUT ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* ===== PROGRESS SUMMARY ===== */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .progress-card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .stat {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 0.9rem;
+      text-align: center;
+    }
+
+    .stat .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat .label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .progress-bar-wrap {
+      margin-top: 1rem;
+      background: var(--surface2);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #22c55e);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* ===== TASK FORM ===== */
+    .add-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .add-form h3 { font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--text-muted); }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.6rem;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    input[type="text"], textarea { flex: 1; min-width: 180px; }
+    input[type="date"] { min-width: 140px; }
+    select { min-width: 120px; }
+
+    textarea { resize: vertical; min-height: 60px; width: 100%; }
+
+    /* ===== TABS & TASK LIST ===== */
+    .tabs {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .tab.active {
+      background: var(--surface2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .task-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+    .task {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      gap: 0.85rem;
+      align-items: flex-start;
+      transition: all 0.2s;
+    }
+
+    .task:hover { border-color: #3d4f6a; }
+
+    .task.completed {
+      opacity: 0.65;
+    }
+
+    .task.completed .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .task-check:hover { border-color: var(--success); }
+    .task.completed .task-check {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .task-body { flex: 1; min-width: 0; }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+      word-break: break-word;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: var(--surface2);
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+
+    .tag.priority-high { background: rgba(239,68,68,0.15); color: #fca5a5; }
+    .tag.priority-medium { background: rgba(245,158,11,0.15); color: #fcd34d; }
+    .tag.priority-low { background: rgba(34,197,94,0.15); color: #86efac; }
+    .tag.overdue { background: rgba(239,68,68,0.25); color: #fecaca; }
+    .tag.due-soon { background: rgba(245,158,11,0.2); color: #fde68a; }
+
+    .task-actions {
+      display: flex;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .task-actions button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.3rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .task-actions button:hover { background: var(--surface2); color: var(--text); }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.5; }
+
+    /* ===== SMART SUGGESTIONS SIDEBAR ===== */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .suggestions-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      position: sticky;
+      top: 1rem;
+    }
+
+    .suggestions-card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .suggestions-card .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .suggestion {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      border-left: 3px solid var(--primary);
+    }
+
+    .suggestion.student { border-left-color: var(--accent-student); }
+    .suggestion.pro { border-left-color: var(--accent-pro); }
+
+    .suggestion .reason {
+      font-size: 0.85rem;
+      margin-bottom: 0.75rem;
+      line-height: 1.45;
+    }
+
+    .suggestion .actions {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .suggestion .actions button {
+      font-size: 0.78rem;
+      padding: 0.35rem 0.65rem;
+    }
+
+    .no-suggestions {
+      text-align: center;
+      padding: 1.5rem 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 { margin-bottom: 1rem; font-size: 1.15rem; }
+
+    .modal .form-row { margin-bottom: 0.85rem; }
+    .modal label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1.25rem;
+    }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      z-index: 200;
+      transition: transform 0.3s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ===== SWITCH USER ===== */
+    .switch-user {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== ONBOARDING ========== -->
+  <div id="onboarding">
+    <h1>Smart To-Do</h1>
+    <p>A to-do list that actually adapts to you. Choose your type — the smart features and suggestions will change accordingly.</p>
+    <div class="type-cards">
+      <div class="type-card student" onclick="selectUserType('student')">
+        <div class="type-icon">🎓</div>
+        <h3>Student</h3>
+        <p>Deadlines, assignments & study sessions. Smart feature: urgency organization + time-of-day recommendations.</p>
+      </div>
+      <div class="type-card pro" onclick="selectUserType('professional')">
+        <div class="type-icon">💼</div>
+        <h3>Professional</h3>
+        <p>Workload, projects & meetings. Smart feature: priority suggestions + pattern detection for unfinished tasks.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MAIN APP ========== -->
+  <div id="app">
+    <header>
+      <div class="logo">
+        <span>✨ Smart To-Do</span>
+        <span class="badge" id="userBadge">Student</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-ghost btn-sm" onclick="switchUserType()">Switch Type</button>
+        <button class="btn-ghost btn-sm" onclick="clearAllData()">Reset Data</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: Progress + Tasks -->
+      <div>
+        <!-- Daily Progress Summary -->
+        <div class="progress-card">
+          <h2>📊 Daily Overview <span id="todayDate" style="font-weight:400;font-size:0.85rem;color:var(--text-muted)"></span></h2>
+          <div class="stats">
+            <div class="stat">
+              <div class="value" id="statPending">0</div>
+              <div class="label">Pending</div>
+            </div>
+            <div class="stat">
+              <div class="value" id="statCompletedToday">0</div>
+              <div class="label">Done Today</div>
+            </div>
+            <div class="stat">
+              <div class="value" id="statDueToday">0</div>
+              <div class="label">Due Today</div>
+            </div>
+            <div class="stat">
+              <div class="value" id="statOverdue">0</div>
+              <div class="label">Overdue</div>
+            </div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progressBar" style="width:0%"></div>
+          </div>
+          <div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text-muted);text-align:right" id="completionText">0% complete today</div>
+        </div>
+
+        <!-- Add Task Form -->
+        <div class="add-form">
+          <h3>➕ Add New Task</h3>
+          <div class="form-row">
+            <input type="text" id="taskTitle" placeholder="Task title..." maxlength="120" />
+          </div>
+          <div class="form-row">
+            <textarea id="taskDesc" placeholder="Description (optional)" rows="2"></textarea>
+          </div>
+          <div class="form-row">
+            <input type="date" id="taskDue" />
+            <select id="taskPriority">
+              <option value="3">High priority</option>
+              <option value="2" selected>Medium priority</option>
+              <option value="1">Low priority</option>
+            </select>
+            <select id="taskCategory"></select>
+            <button class="btn-primary" onclick="addTask()">Add Task</button>
+          </div>
+        </div>
+
+        <!-- Tabs + List -->
+        <div class="tabs">
+          <button class="tab active" data-filter="pending" onclick="setFilter('pending')">Pending</button>
+          <button class="tab" data-filter="completed" onclick="setFilter('completed')">Completed</button>
+          <button class="tab" data-filter="all" onclick="setFilter('all')">All</button>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+      </div>
+
+      <!-- RIGHT: Smart Suggestions -->
+      <div class="sidebar">
+        <div class="suggestions-card">
+          <h2>💡 Smart Suggestions</h2>
+          <p class="subtitle" id="suggestionSubtitle">Personalized for you</p>
+          <div id="suggestionsContainer">
+            <div class="no-suggestions">Analyzing your tasks...</div>
+          </div>
+          <button class="btn-ghost btn-sm" style="width:100%;margin-top:0.5rem" onclick="generateSuggestions()">🔄 Refresh Suggestions</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <h3>Edit Task</h3>
+      <input type="hidden" id="editId" />
+      <div class="form-row">
+        <label>Title</label>
+        <input type="text" id="editTitle" style="width:100%" />
+      </div>
+      <div class="form-row">
+        <label>Description</label>
+        <textarea id="editDesc" style="width:100%"></textarea>
+      </div>
+      <div class="form-row">
+        <label>Due Date</label>
+        <input type="date" id="editDue" style="width:100%" />
+      </div>
+      <div class="form-row">
+        <label>Priority</label>
+        <select id="editPriority" style="width:100%">
+          <option value="3">High</option>
+          <option value="2">Medium</option>
+          <option value="1">Low</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Category</label>
+        <select id="editCategory" style="width:100%"></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeEditModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modify Suggestion Modal -->
+  <div class="modal-overlay" id="modifyModal">
+    <div class="modal">
+      <h3>Modify Suggestion</h3>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem" id="modifyContext"></p>
+      <div class="form-row">
+        <label>Your adjusted action / note</label>
+        <textarea id="modifyNote" placeholder="e.g. Move due date to next Monday, or change priority to High..." style="width:100%"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModifyModal()">Cancel</button>
+        <button class="btn-primary" onclick="applyModifiedSuggestion()">Apply Modified</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ===================== STATE =====================
+    let userType = null; // 'student' | 'professional'
+    let tasks = [];
+    let currentFilter = 'pending';
+    let currentSuggestions = [];
+    let pendingModify = null; // suggestion being modified
+
+    const CATEGORIES = {
+      student: ['Assignment', 'Study', 'Exam Prep', 'Reading', 'Project', 'Other'],
+      professional: ['Meeting', 'Project', 'Admin', 'Follow-up', 'Deep Work', 'Other']
+    };
+
+    // ===================== INIT =====================
+    function init() {
+      const savedType = localStorage.getItem('smartTodo_userType');
+      const savedTasks = localStorage.getItem('smartTodo_tasks');
+
+      if (savedType) {
+        userType = savedType;
+        tasks = savedTasks ? JSON.parse(savedTasks) : [];
+        showApp();
+      } else {
+        document.getElementById('onboarding').style.display = 'flex';
+        document.getElementById('app').style.display = 'none';
+      }
+    }
+
+    function selectUserType(type) {
+      userType = type;
+      localStorage.setItem('smartTodo_userType', type);
+      // Optional: seed a couple of example tasks on first use
+      if (!localStorage.getItem('smartTodo_tasks')) {
+        seedDemoTasks();
+      } else {
+        tasks = JSON.parse(localStorage.getItem('smartTodo_tasks') || '[]');
+      }
+      showApp();
+      showToast(`Welcome! You're set as ${type === 'student' ? 'Student' : 'Professional'}`);
+    }
+
+    function showApp() {
+      document.getElementById('onboarding').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+
+      const badge = document.getElementById('userBadge');
+      badge.textContent = userType === 'student' ? 'Student' : 'Professional';
+      badge.className = 'badge ' + (userType === 'student' ? 'student' : 'pro');
+
+      // Populate category selects
+      populateCategories();
+
+      // Date
+      const today = new Date();
+      document.getElementById('todayDate').textContent = today.toLocaleDateString(undefined, {
+        weekday: 'short', month: 'short', day: 'numeric'
+      });
+
+      renderAll();
+    }
+
+    function switchUserType() {
+      if (confirm('Switch user type? Suggestions and categories will change. Your tasks stay.')) {
+        userType = userType === 'student' ? 'professional' : 'student';
+        localStorage.setItem('smartTodo_userType', userType);
+        populateCategories();
+        const badge = document.getElementById('userBadge');
+        badge.textContent = userType === 'student' ? 'Student' : 'Professional';
+        badge.className = 'badge ' + (userType === 'student' ? 'student' : 'pro');
+        generateSuggestions();
+        showToast(`Switched to ${userType === 'student' ? 'Student' : 'Professional'} mode`);
+      }
+    }
+
+    function populateCategories() {
+      const cats = CATEGORIES[userType];
+      ['taskCategory', 'editCategory'].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      });
+    }
+
+    function seedDemoTasks() {
+      const today = new Date();
+      const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
+      const in3 = new Date(today); in3.setDate(in3.getDate() + 3);
+      const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1);
+
+      if (userType === 'student') {
+        tasks = [
+          { id: uid(), title: 'Finish Calculus problem set', description: 'Chapters 4-5', dueDate: tomorrow.toISOString().slice(0,10), priority: 3, category: 'Assignment', completed: false, createdAt: today.toISOString() },
+          { id: uid(), title: 'Read history paper', description: '20 pages', dueDate: in3.toISOString().slice(0,10), priority: 2, category: 'Reading', completed: false, createdAt: today.toISOString() },
+          { id: uid(), title: 'Review for midterm', description: 'Organic chemistry', dueDate: in3.toISOString().slice(0,10), priority: 3, category: 'Exam Prep', completed: false, createdAt: today.toISOString() },
+          { id: uid(), title: 'Group project outline', description: '', dueDate: yesterday.toISOString().slice(0,10), priority: 2, category: 'Project', completed: false, createdAt: today.toISOString() }
+        ];
+      } else {
+        tasks = [
+          { id: uid(), title: 'Prepare Q4 report draft', description: 'Include metrics from last sprint', dueDate: tomorrow.toISOString().slice(0,10), priority: 3, category: 'Project', completed: false, createdAt: today.toISOString() },
+          { id: uid(), title: 'Client follow-up emails', description: '3 outstanding replies', dueDate: today.toISOString().slice(0,10), priority: 2, category: 'Follow-up', completed: false, createdAt: today.toISOString() },
+          { id: uid(), title: 'Team standup notes', description: '', dueDate: yesterday.toISOString().slice(0,10), priority: 1, category: 'Meeting', completed: false, createdAt: today.toISOString() },
+          { id: uid(), title: 'Deep work: architecture review', description: '2-hour block preferred', dueDate: in3.toISOString().slice(0,10), priority: 3, category: 'Deep Work', completed: false, createdAt: today.toISOString() }
+        ];
+      }
+      saveTasks();
+    }
+
+    // ===================== PERSISTENCE =====================
+    function saveTasks() {
+      localStorage.setItem('smartTodo_tasks', JSON.stringify(tasks));
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    // ===================== CRUD =====================
+    function addTask() {
+      const title = document.getElementById('taskTitle').value.trim();
+      if (!title) { showToast('Please enter a title'); return; }
+
+      const task = {
+        id: uid(),
+        title,
+        description: document.getElementById('taskDesc').value.trim(),
+        dueDate: document.getElementById('taskDue').value || null,
+        priority: parseInt(document.getElementById('taskPriority').value, 10),
+        category: document.getElementById('taskCategory').value,
+        completed: false,
+        createdAt: new Date().toISOString(),
+        completedAt: null
+      };
+
+      tasks.unshift(task);
+      saveTasks();
+      document.getElementById('taskTitle').value = '';
+      document.getElementById('taskDesc').value = '';
+      document.getElementById('taskDue').value = '';
+      renderAll();
+      showToast('Task added');
+    }
+
+    function toggleComplete(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.completed = !t.completed;
+      t.completedAt = t.completed ? new Date().toISOString() : null;
+      saveTasks();
+      renderAll();
+      showToast(t.completed ? 'Marked complete ✓' : 'Moved back to pending');
+    }
+
+    function deleteTask(id) {
+      if (!confirm('Delete this task?')) return;
+      tasks = tasks.filter(x => x.id !== id);
+      saveTasks();
+      renderAll();
+      showToast('Task deleted');
+    }
+
+    function openEdit(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('editId').value = t.id;
+      document.getElementById('editTitle').value = t.title;
+      document.getElementById('editDesc').value = t.description || '';
+      document.getElementById('editDue').value = t.dueDate || '';
+      document.getElementById('editPriority').value = t.priority;
+      document.getElementById('editCategory').value = t.category;
+      document.getElementById('editModal').classList.add('show');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('show');
+    }
+
+    function saveEdit() {
+      const id = document.getElementById('editId').value;
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.title = document.getElementById('editTitle').value.trim() || t.title;
+      t.description = document.getElementById('editDesc').value.trim();
+      t.dueDate = document.getElementById('editDue').value || null;
+      t.priority = parseInt(document.getElementById('editPriority').value, 10);
+      t.category = document.getElementById('editCategory').value;
+      saveTasks();
+      closeEditModal();
+      renderAll();
+      showToast('Task updated');
+    }
+
+    // ===================== FILTER & RENDER =====================
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.filter === f);
+      });
+      renderTasks();
+    }
+
+    function renderAll() {
+      renderProgress();
+      renderTasks();
+      generateSuggestions();
+    }
+
+    function renderProgress() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const pending = tasks.filter(t => !t.completed);
+      const completedToday = tasks.filter(t => t.completed && t.completedAt && t.completedAt.slice(0,10) === todayStr);
+      const dueToday = pending.filter(t => t.dueDate === todayStr);
+      const overdue = pending.filter(t => t.dueDate && t.dueDate < todayStr);
+
+      document.getElementById('statPending').textContent = pending.length;
+      document.getElementById('statCompletedToday').textContent = completedToday.length;
+      document.getElementById('statDueToday').textContent = dueToday.length;
+      document.getElementById('statOverdue').textContent = overdue.length;
+
+      // Simple daily completion rate: completed today / (completed today + still pending that were due today or overdue)
+      const relevant = completedToday.length + dueToday.length + overdue.length;
+      const rate = relevant === 0 ? (pending.length === 0 ? 100 : 0) : Math.round((completedToday.length / (completedToday.length + dueToday.length + overdue.length)) * 100);
+      document.getElementById('progressBar').style.width = rate + '%';
+      document.getElementById('completionText').textContent = `${rate}% of time-sensitive tasks handled today`;
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      let filtered = [...tasks];
+
+      if (currentFilter === 'pending') filtered = filtered.filter(t => !t.completed);
+      else if (currentFilter === 'completed') filtered = filtered.filter(t => t.completed);
+
+      // Sort: incomplete first, then by priority desc, then due date
+      filtered.sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        if (a.priority !== b.priority) return b.priority - a.priority;
+        if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+        if (a.dueDate) return -1;
+        if (b.dueDate) return 1;
+        return 0;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">${currentFilter === 'completed' ? '🎉' : '📝'}</div>
+            <p>${currentFilter === 'completed' ? 'No completed tasks yet.' : 'No pending tasks. Enjoy the calm!'}</p>
+          </div>`;
+        return;
+      }
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      list.innerHTML = filtered.map(t => {
+        let dueTag = '';
+        if (t.dueDate) {
+          if (!t.completed && t.dueDate < todayStr) {
+            dueTag = `<span class="tag overdue">Overdue</span>`;
+          } else if (t.dueDate === todayStr) {
+            dueTag = `<span class="tag due-soon">Due today</span>`;
+          } else {
+            dueTag = `<span class="tag">Due ${formatDate(t.dueDate)}</span>`;
+          }
+        }
+
+        const prioClass = t.priority === 3 ? 'priority-high' : t.priority === 2 ? 'priority-medium' : 'priority-low';
+        const prioLabel = t.priority === 3 ? 'High' : t.priority === 2 ? 'Medium' : 'Low';
+
+        return `
+          <div class="task ${t.completed ? 'completed' : ''}" data-id="${t.id}">
+            <button class="task-check" onclick="toggleComplete('${t.id}')" title="Toggle complete">
+              ${t.completed ? '✓' : ''}
+            </button>
+            <div class="task-body">
+              <div class="task-title">${escapeHtml(t.title)}</div>
+              ${t.description ? `<div style="font-size:0.85rem;color:var(--text-muted);margin-top:0.15rem">${escapeHtml(t.description)}</div>` : ''}
+              <div class="task-meta">
+                <span class="tag ${prioClass}">${prioLabel}</span>
+                <span class="tag">${t.category}</span>
+                ${dueTag}
+              </div>
+            </div>
+            <div class="task-actions">
+              <button onclick="openEdit('${t.id}')" title="Edit">✏️</button>
+              <button onclick="deleteTask('${t.id}')" title="Delete">🗑️</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ===================== SMART SUGGESTIONS =====================
+    function generateSuggestions() {
+      currentSuggestions = [];
+      const pending = tasks.filter(t => !t.completed);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const hour = new Date().getHours();
+
+      if (userType === 'student') {
+        // === STUDENT SMART FEATURE ===
+        // 1. Urgency organization + highlight unfinished/overdue
+        const overdue = pending.filter(t => t.dueDate && t.dueDate < todayStr);
+        if (overdue.length > 0) {
+          currentSuggestions.push({
+            id: 's-overdue',
+            type: 'student',
+            reason: `⚠️ You have ${overdue.length} overdue task${overdue.length > 1 ? 's' : ''} (e.g. "${overdue[0].title}"). Tackle the oldest one first to clear the backlog.`,
+            action: 'prioritize-overdue',
+            relatedIds: overdue.map(t => t.id)
+          });
+        }
+
+        // 2. Upcoming deadlines this week
+        const weekEnd = new Date(); weekEnd.setDate(weekEnd.getDate() + 7);
+        const weekEndStr = weekEnd.toISOString().slice(0,10);
+        const upcoming = pending.filter(t => t.dueDate && t.dueDate >= todayStr && t.dueDate <= weekEndStr)
+          .sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+        if (upcoming.length >= 2) {
+          currentSuggestions.push({
+            id: 's-week',
+            type: 'student',
+            reason: `📅 ${upcoming.length} tasks due within 7 days. Suggested order by deadline: "${upcoming[0].title}" → then "${upcoming[1].title}".`,
+            action: 'sort-by-deadline',
+            relatedIds: upcoming.map(t => t.id)
+          });
+        }
+
+        // 3. Time-of-day recommendation
+        if (hour >= 8 && hour < 12 && pending.some(t => t.priority === 3)) {
+          const high = pending.find(t => t.priority === 3);
+          currentSuggestions.push({
+            id: 's-morning',
+            type: 'student',
+            reason: `🌅 Morning is peak focus time for most students. Start with your highest-priority task: "${high.title}".`,
+            action: 'focus-high',
+            relatedIds: [high.id]
+          });
+        } else if (hour >= 14 && hour < 18 && pending.length > 0) {
+          const lighter = pending.find(t => t.priority <= 2) || pending[0];
+          currentSuggestions.push({
+            id: 's-afternoon',
+            type: 'student',
+            reason: `☀️ Afternoon energy often dips. Consider a lighter or shorter task first: "${lighter.title}".`,
+            action: 'focus-light',
+            relatedIds: [lighter.id]
+          });
+        }
+
+        // 4. Many high-priority without due dates
+        const highNoDue = pending.filter(t => t.priority === 3 && !t.dueDate);
+        if (highNoDue.length > 0) {
+          currentSuggestions.push({
+            id: 's-nodue',
+            type: 'student',
+            reason: `📌 "${highNoDue[0].title}" is high priority but has no due date. Adding a deadline helps you plan study blocks.`,
+            action: 'add-deadline',
+            relatedIds: [highNoDue[0].id]
+          });
+        }
+
+      } else {
+        // === PROFESSIONAL SMART FEATURE ===
+        // 1. Workload / priority suggestion
+        const high = pending.filter(t => t.priority === 3);
+        if (high.length >= 2) {
+          currentSuggestions.push({
+            id: 'p-focus',
+            type: 'pro',
+            reason: `🎯 You have ${high.length} high-priority items. Recommended focus today: top 2 only — "${high[0].title}" and "${high[1].title}" — to avoid context switching.`,
+            action: 'focus-top2',
+            relatedIds: high.slice(0,2).map(t => t.id)
+          });
+        } else if (high.length === 1) {
+          currentSuggestions.push({
+            id: 'p-onehigh',
+            type: 'pro',
+            reason: `🎯 Primary focus for today: "${high[0].title}". Protect time for it before lower-priority work.`,
+            action: 'focus-high',
+            relatedIds: [high[0].id]
+          });
+        }
+
+        // 2. Spot repeated unfinished / lingering tasks (created > 5 days ago still pending)
+        const fiveDaysAgo = new Date(); fiveDaysAgo.setDate(fiveDaysAgo.getDate() - 5);
+        const lingering = pending.filter(t => new Date(t.createdAt) < fiveDaysAgo);
+        if (lingering.length > 0) {
+          currentSuggestions.push({
+            id: 'p-linger',
+            type: 'pro',
+            reason: `🔁 "${lingering[0].title}" has been open for several days. This often signals it needs breaking down, a clearer next action, or re-prioritization.`,
+            action: 'review-lingering',
+            relatedIds: [lingering[0].id]
+          });
+        }
+
+        // 3. Overdue / due today workload
+        const urgent = pending.filter(t => t.dueDate && t.dueDate <= todayStr);
+        if (urgent.length > 0) {
+          currentSuggestions.push({
+            id: 'p-urgent',
+            type: 'pro',
+            reason: `⏰ ${urgent.length} task${urgent.length > 1 ? 's are' : ' is'} due today or overdue. Clear these before starting new work to keep delivery promises.`,
+            action: 'clear-urgent',
+            relatedIds: urgent.map(t => t.id)
+          });
+        }
+
+        // 4. Pattern: many "Follow-up" or "Admin" left open
+        const adminish = pending.filter(t => ['Follow-up', 'Admin'].includes(t.category));
+        if (adminish.length >= 2) {
+          currentSuggestions.push({
+            id: 'p-admin',
+            type: 'pro',
+            reason: `📂 You have ${adminish.length} open Follow-up/Admin tasks. Batch them into a single 25-minute block to regain focus time.`,
+            action: 'batch-admin',
+            relatedIds: adminish.map(t => t.id)
+          });
+        }
+      }
+
+      // Limit to 3 most relevant
+      currentSuggestions = currentSuggestions.slice(0, 3);
+      renderSuggestions();
+    }
+
+    function renderSuggestions() {
+      const container = document.getElementById('suggestionsContainer');
+      const sub = document.getElementById('suggestionSubtitle');
+
+      sub.textContent = userType === 'student'
+        ? 'Urgency + time-of-day insights for students'
+        : 'Priority & pattern insights for professionals';
+
+      if (currentSuggestions.length === 0) {
+        container.innerHTML = `<div class="no-suggestions">No suggestions right now — your list looks well under control. 👏</div>`;
+        return;
+      }
+
+      container.innerHTML = currentSuggestions.map(s => `
+        <div class="suggestion ${s.type}">
+          <div class="reason">${s.reason}</div>
+          <div class="actions">
+            <button class="btn-success btn-sm" onclick="acceptSuggestion('${s.id}')">Accept</button>
+            <button class="btn-ghost btn-sm" onclick="rejectSuggestion('${s.id}')">Reject</button>
+            <button class="btn-warning btn-sm" onclick="openModifySuggestion('${s.id}')">Modify</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function acceptSuggestion(sid) {
+      const s = currentSuggestions.find(x => x.id === sid);
+      if (!s) return;
+
+      // Apply a concrete, non-destructive action based on type
+      if (s.action === 'prioritize-overdue' || s.action === 'sort-by-deadline' || s.action === 'clear-urgent') {
+        // Boost priority of related tasks and move them toward top by giving them high priority
+        s.relatedIds.forEach(id => {
+          const t = tasks.find(x => x.id === id);
+          if (t) t.priority = 3;
+        });
+        showToast('Accepted: related tasks set to High priority');
+      } else if (s.action === 'focus-high' || s.action === 'focus-top2' || s.action === 'focus-light') {
+        // Just acknowledge + optionally boost
+        s.relatedIds.forEach(id => {
+          const t = tasks.find(x => x.id === id);
+          if (t && t.priority < 3) t.priority = Math.min(3, t.priority + 1);
+        });
+        showToast('Accepted: focus tasks highlighted (priority adjusted)');
+      } else if (s.action === 'add-deadline') {
+        // Open edit for the first related so user can add a date
+        if (s.relatedIds[0]) openEdit(s.relatedIds[0]);
+        showToast('Accepted: please set a due date');
+      } else if (s.action === 'review-lingering' || s.action === 'batch-admin') {
+        s.relatedIds.forEach(id => {
+          const t = tasks.find(x => x.id === id);
+          if (t) t.priority = Math.min(3, t.priority + 1);
+        });
+        showToast('Accepted: tasks flagged for attention');
+      } else {
+        showToast('Suggestion accepted');
+      }
+
+      // Remove this suggestion after accept
+      currentSuggestions = currentSuggestions.filter(x => x.id !== sid);
+      saveTasks();
+      renderAll();
+    }
+
+    function rejectSuggestion(sid) {
+      currentSuggestions = currentSuggestions.filter(x => x.id !== sid);
+      renderSuggestions();
+      showToast('Suggestion dismissed');
+    }
+
+    function openModifySuggestion(sid) {
+      const s = currentSuggestions.find(x => x.id === sid);
+      if (!s) return;
+      pendingModify = s;
+      document.getElementById('modifyContext').textContent = s.reason;
+      document.getElementById('modifyNote').value = '';
+      document.getElementById('modifyModal').classList.add('show');
+    }
+
+    function closeModifyModal() {
+      document.getElementById('modifyModal').classList.remove('show');
+      pendingModify = null;
+    }
+
+    function applyModifiedSuggestion() {
+      const note = document.getElementById('modifyNote').value.trim();
+      if (!note) {
+        showToast('Please write your modification');
+        return;
+      }
+      // We treat the note as the user's adjusted intent and simply record the acceptance of a modified version.
+      // In a real backend this could be logged for learning; here we just acknowledge and optionally boost related tasks lightly.
+      if (pendingModify && pendingModify.relatedIds) {
+        pendingModify.relatedIds.forEach(id => {
+          const t = tasks.find(x => x.id === id);
+          if (t) t.priority = Math.min(3, t.priority + 1);
+        });
+      }
+      currentSuggestions = currentSuggestions.filter(x => x.id !== (pendingModify && pendingModify.id));
+      saveTasks();
+      closeModifyModal();
+      renderAll();
+      showToast('Modified suggestion applied: ' + note.slice(0, 40) + (note.length > 40 ? '…' : ''));
+    }
+
+    // ===================== UTILITIES =====================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function clearAllData() {
+      if (confirm('This will erase all tasks and reset the app. Continue?')) {
+        localStorage.removeItem('smartTodo_tasks');
+        localStorage.removeItem('smartTodo_userType');
+        location.reload();
+      }
+    }
+
+    // Enter key on title adds task
+    document.addEventListener('DOMContentLoaded', () => {
+      init();
+      const titleInput = document.getElementById('taskTitle');
+      if (titleInput) {
+        titleInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter') addTask();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
